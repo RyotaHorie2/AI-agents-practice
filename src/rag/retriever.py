@@ -1,0 +1,17 @@
+from langchain_chroma import Chroma
+from langchain_huggingface import HuggingFaceEmbeddings
+
+embedding = HuggingFaceEmbeddings(
+    model_name="intfloat/multilingual-e5-base"
+)
+
+db = Chroma(
+    persist_directory="db",
+    embedding_function=embedding,
+)
+
+retriever = db.as_retriever(
+    search_kwargs={
+        "k": 8
+    }
+)
