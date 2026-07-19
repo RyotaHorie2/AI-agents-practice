@@ -15,3 +15,8 @@ retriever = db.as_retriever(
         "k": 8
     }
 )
+
+print(
+    "件数:",
+    db._collection.count()
+)
