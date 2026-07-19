@@ -1,6 +1,7 @@
 from flask import Flask, render_template, request
 
 from src.agents.agent import ask
+#from src.rag.chat import ask
 
 
 app = Flask(__name__)
@@ -17,6 +18,8 @@ def index():
 
 @app.route("/chat", methods=["POST"])
 def chat():
+
+    print("★★★★★ /chat に来ました ★★★★★")
 
     question = request.form["question"]
 

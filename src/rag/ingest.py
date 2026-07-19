@@ -1,17 +1,16 @@
 from pathlib import Path
 
 from langchain_community.document_loaders import TextLoader
-from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_text_splitters import MarkdownHeaderTextSplitter
+
 from langchain_community.vectorstores import Chroma
 from langchain_huggingface import HuggingFaceEmbeddings
 
 
-
-# Markdown配置場所
 DATA_DIR = Path("data")
 
 
-docs = []
+documents = []
 
 
 for file in DATA_DIR.glob("*.md"):
@@ -23,39 +22,45 @@ for file in DATA_DIR.glob("*.md"):
         encoding="utf-8"
     )
 
-    loaded = loader.load()
+    docs = loader.load()
 
-    # metadata追加
-    for doc in loaded:
-        doc.metadata["source"] = file.name
-
-    docs.extend(loaded)
+    documents.extend(docs)
 
 
+print("documents:", len(documents))
 
-print(
-    "documents:",
-    len(docs)
+
+# Markdown見出し単位で分割
+headers_to_split_on = [
+    ("#", "step"),
+    ("##", "section"),
+    ("###", "subsection"),
+]
+
+
+splitter = MarkdownHeaderTextSplitter(
+    headers_to_split_on=headers_to_split_on
 )
 
 
-
-splitter = RecursiveCharacterTextSplitter(
-    chunk_size=500,
-    chunk_overlap=100
-)
+chunks = []
 
 
-chunks = splitter.split_documents(
-    docs
-)
+for doc in documents:
+
+    split_docs = splitter.split_text(
+        doc.page_content
+    )
+
+    for chunk in split_docs:
+
+        # 元ファイル情報を保持
+        chunk.metadata["source"] = doc.metadata["source"]
+
+        chunks.append(chunk)
 
 
-print(
-    "chunks:",
-    len(chunks)
-)
-
+print("chunks:", len(chunks))
 
 
 embedding = HuggingFaceEmbeddings(
@@ -63,15 +68,12 @@ embedding = HuggingFaceEmbeddings(
 )
 
 
-
+# 既存DB削除して作り直し推奨
 db = Chroma.from_documents(
     chunks,
     embedding,
     persist_directory="db"
 )
-
-
-db.persist()
 
 
 print("Embedding完了")

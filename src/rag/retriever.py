@@ -11,10 +11,12 @@ db = Chroma(
 )
 
 retriever = db.as_retriever(
+    search_type="mmr",
     search_kwargs={
-        "k": 8
+        "k":8,
+        "fetch_k":20
     }
-)
+) 
 
 print(
     "件数:",

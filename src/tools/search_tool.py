@@ -4,34 +4,44 @@ from src.rag.retriever import retriever
 
 
 @tool
-def search_existing_system(
-    keyword: str
-) -> str:
+def search_existing_system(question: str) -> str:
     """
-    現行ホストシステム(JCL/COBOL)
-    の仕様を検索するTool
+    JCL/COBOL仕様書から現行システムの情報を検索する。
+
+    STEP処理概要、
+    JCL、
+    COBOL処理、
+    入出力項目、
+    プログラム仕様
+    を調査するときに使用する。
     """
 
-    docs = retriever.invoke(keyword)
+    docs = retriever.invoke(question)
 
-    result = []
+    if not docs:
+        return "仕様書に記載がありません"
+
+
+    context = ""
 
     for d in docs:
 
-        result.append(
-            f"""
+        context += f"""
+====================
+
 STEP:
 {d.metadata.get("step")}
-
-PROGRAM:
-{d.metadata.get("program","")}
 
 SECTION:
 {d.metadata.get("section")}
 
-CONTENT:
-{d.page_content}
-"""
-        )
+SOURCE:
+{d.metadata.get("source")}
 
-    return "\n\n".join(result)
+内容:
+{d.page_content}
+
+"""
+
+
+    return context

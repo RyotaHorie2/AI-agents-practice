@@ -1,1 +1,0 @@
-invalid type: string "DISPLAY \"********************************\".\n\n           MOVE 0 TO RETURN-CODE\n\n           GOBACK.\n```\n\n## 戻り値\n\n|RC|内容|\n|---|---|\n|0|正常終了|\n|4|警告終了|\n|8|異常終了|\n\n## 備考\n\n- 最終STEP\n- 運用監視ログへ終了メッセージを出力", expected f64ROM WS-LINE\n\n           END-PERFORM\n\n           CLOSE SUMFILE\nS-REC.\n
