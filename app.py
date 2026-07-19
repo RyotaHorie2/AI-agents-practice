@@ -67,6 +67,25 @@ def generate():
         result=result
     )
 
+@app.route("/function", methods=["POST"])
+def function():
+
+    condition = request.form["condition"]
+
+
+    from src.tools.create_all_function_requirement import create_all_function_requirement
+
+
+    result = create_all_function_requirement.invoke(
+        condition
+    )
+
+
+    return render_template(
+        "result.html",
+        result=result
+    )
+
 
 
 if __name__ == "__main__":
