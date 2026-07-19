@@ -2,6 +2,7 @@ from langchain_core.tools import tool
 from langchain_ollama import ChatOllama
 
 from src.rag.retriever import db
+from src.export.excel_generator import create_requirement_excel
 
 import re
 import json
@@ -10,6 +11,7 @@ import json
 llm = ChatOllama(
     model="qwen2.5:3b",
     temperature=0
+    format="json"
 )
 
 
@@ -48,9 +50,14 @@ def create_all_function_requirement()->str:
 
         steps[step].append(
             {
-                "section":meta.get("section"),
-                "source":meta.get("source"),
-                "content":doc
+                "step": meta.get("step"),
+                "title": meta.get("title"),
+                "section": meta.get("section"),
+                "source": meta.get("source"),
+                "program": meta.get("program"),
+                "language": meta.get("language"),
+                "jcl_exec": meta.get("jcl_exec"),
+                "content": doc
             }
         )
 
@@ -63,25 +70,37 @@ def create_all_function_requirement()->str:
 
     for step, contents in steps.items():
 
-
-        context=""
-
+        context = ""
 
         for c in contents:
 
             context += f"""
 
-SECTION:
-{c["section"]}
+    STEP:
+    {c.get("step")}
 
-SOURCE:
-{c["source"]}
+    TITLE:
+    {c.get("title")}
 
-CONTENT:
-{c["content"]}
+    SECTION:
+    {c.get("section")}
 
-"""
+    SOURCE:
+    {c.get("source")}
 
+    PROGRAM:
+    {c.get("program")}
+
+    LANGUAGE:
+    {c.get("language")}
+
+    JCL:
+    {c.get("jcl_exec")}
+
+    CONTENT:
+    {c.get("content")}
+
+    """
 
         prompt=f"""
 
@@ -92,6 +111,14 @@ CONTENT:
 以下のSTEP仕様から
 機能要件を抽出してください。
 
+ルール:
+
+- STEP番号とタイトルはmetadataを正として利用する
+- 機能名はtitleを使用する
+- 新しい機能名を作成しない
+- metadataにない情報を推測しない
+- COBOL/JCLは実装情報として扱い、機能概要には混ぜない
+
 
 STEP:
 {step}
@@ -101,18 +128,9 @@ STEP:
 {context}
 
 
-ルール:
-
-- 現行仕様に存在する機能だけ
-- 推測禁止
-- 不明は要確認
-- 設計内容を書かない
-
-
 JSON:
 
 {{
-"function_name":"",
 "summary":"",
 "input":[],
 "output":[],
@@ -151,12 +169,27 @@ JSON:
         except Exception:
 
             requirement = {
-                "function_name": step,
                 "summary": text,
                 "input": [],
                 "output": [],
                 "processing": []
             }
+
+
+        # metadataから機能名を設定
+        title = next(
+        (
+            c.get("title")
+            for c in contents
+            if c.get("title")
+        ),
+        step
+        )
+
+        requirement["function_name"] = title
+        
+        print("STEP:", step)
+        print("REQUIREMENT:", requirement)
 
 
         functions.append(

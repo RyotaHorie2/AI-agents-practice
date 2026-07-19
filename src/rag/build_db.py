@@ -14,7 +14,7 @@ from langchain_chroma import Chroma
 # 設定
 # ===============================
 
-DATA_DIR = Path("../data")
+DATA_DIR = Path("../../data")
 DB_DIR = "db"
 
 # H1,H2単位で分割
@@ -65,9 +65,13 @@ for md_file in DATA_DIR.glob("*.md"):
         if m:
             step = m.group(1)
             title = m.group(2)
+            
+            
+        section = doc.metadata.get("section", "")
 
         doc.metadata["step"] = step
         doc.metadata["title"] = title
+        doc.metadata["section"] = section
         doc.metadata["source"] = md_file.name
 
         # --------------------------
@@ -98,11 +102,7 @@ for md_file in DATA_DIR.glob("*.md"):
             doc.metadata["jcl_exec"] = m.group(1)
             doc.metadata["language"] = "JCL"
 
-        # --------------------------
-        # sectionで判定
-        # --------------------------
 
-        section = doc.metadata.get("section", "")
 
         # COBOL/JCLだけさらに細かく分割
         if (

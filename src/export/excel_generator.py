@@ -1,6 +1,21 @@
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
 
+import json
+
+def excel_value(value):
+
+    if value is None:
+        return ""
+
+    if isinstance(value, (list, dict)):
+        return json.dumps(
+            value,
+            ensure_ascii=False
+        )
+
+    return value
+
 
 def create_requirement_excel(data, filename):
 
@@ -16,12 +31,12 @@ def create_requirement_excel(data, filename):
 
 
     headers = [
-        "ID",
+        "STEP",
         "機能名",
         "概要",
         "入力",
         "出力",
-        "確認事項"
+        "処理内容"
     ]
 
     ws.append(headers)
@@ -38,12 +53,12 @@ def create_requirement_excel(data, filename):
     for row in data["functional"]:
 
         ws.append([
-            row.get("id"),
-            row.get("name"),
-            row.get("description"),
-            row.get("input"),
-            row.get("output"),
-            row.get("check")
+            excel_value(row.get("step")),
+            excel_value(row.get("function_name")),
+            excel_value(row.get("summary")),
+            excel_value(row.get("input")),
+            excel_value(row.get("output")),
+            excel_value(row.get("processing"))
         ])
 
 
